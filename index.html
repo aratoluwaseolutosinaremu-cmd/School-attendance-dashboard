@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abigail — School Attendance Dashboard</title>
+
+  <!-- Custom SVG Data-URI Favicon with Stylized 'A' Badge in Indigo/Cyan -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 13L15 51h9.5l3.5-8.5h8L39.5 51H49L32 13zm-1.2 21.5L32 23.5l3.2 11h-6.4z' fill='%23ffffff'/%3E%3Ccircle cx='49' cy='15' r='5' fill='%2310b981'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Inter & Fredoka & Space Grotesk for 3D Display Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <!-- Chart.js 4.4 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-midnight: #070b19;
+      --bg-navy: #0f172a;
+      --primary-indigo: #6366f1;
+      --accent-cyan: #06b6d4;
+      --success-emerald: #10b981;
+      --danger-rose: #f43f5e;
+      --warning-amber: #f59e0b;
+      --glass-bg: rgba(15, 23, 42, 0.58);
+      --glass-bg-elevated: rgba(30, 41, 59, 0.65);
+      --glass-border: rgba(148, 163, 184, 0.18);
+      --glass-highlight: rgba(99, 102, 241, 0.35);
+      --card-radius: 20px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(79, 70, 229, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 88% 20%, rgba(6, 182, 212, 0.2) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+        linear-gradient(160deg, var(--bg-midnight) 0%, var(--bg-navy) 55%, #091124 100%);
+      background-attachment: fixed;
+      color: #f1f5f9;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Fullscreen Animated Floating Particles Canvas */
+    #particlesCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Keep App Content Above Particle Canvas */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    h1, h2, h3, .brand-font {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.3px;
+    }
+
+    /* Glassmorphic Top Navbar */
+    .hero-navbar {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.78) 0%, rgba(30, 27, 75, 0.74) 55%, rgba(14, 116, 144, 0.42) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.32);
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 18px 40px -10px rgba(2, 6, 23, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* 3D Abigail Brand Emblem & Extruded Typography */
+    .abigail-3d-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      perspective: 900px;
+      user-select: none;
+    }
+
+    .abigail-3d-cube {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #6366f1 0%, #3b82f6 50%, #06b6d4 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transform: rotateY(-14deg) rotateX(10deg);
+      transform-style: preserve-3d;
+      box-shadow:
+        -4px 6px 0 #312e81,
+        -8px 12px 22px rgba(6, 182, 212, 0.38),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      flex-shrink: 0;
+    }
+
+    .abigail-3d-brand:hover .abigail-3d-cube {
+      transform: rotateY(0deg) rotateX(0deg) translateY(-2px);
+      box-shadow:
+        0 6px 0 #312e81,
+        0 14px 28px rgba(99, 102, 241, 0.55),
+        inset 0 2px 4px rgba(255, 255, 255, 0.55);
+    }
+
+    .abigail-3d-cube svg {
+      width: 34px;
+      height: 34px;
+      filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.55));
+    }
+
+    .abigail-3d-wordmark {
+      font-family: 'Space Grotesk', 'Fredoka', sans-serif;
+      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 1px;
+      background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 48%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter:
+        drop-shadow(0 1px 0 #4f46e5)
+        drop-shadow(0 2px 0 #4338ca)
+        drop-shadow(0 3px 0 #3730a3)
+        drop-shadow(0 4px 0 #312e81)
+        drop-shadow(0 8px 14px rgba(6, 182, 212, 0.42));
+      transform: rotateX(8deg);
+      display: inline-block;
+    }
+
+    .abigail-subtitle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a5f3fc;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Glassmorphism Cards & Hover Glow */
+    .dashboard-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .dashboard-card:hover {
+      border-color: rgba(129, 140, 248, 0.38);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(2, 6, 23, 0.65), 0 0 22px rgba(99, 102, 241, 0.2);
+      border-color: var(--glass-highlight);
+    }
+
+    .stat-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Glass Form Inputs & Selects */
+    .form-control, .form-select, .input-group-text {
+      background-color: rgba(15, 23, 42, 0.65) !important;
+      border-color: rgba(148, 163, 184, 0.24) !important;
+      color: #f8fafc !important;
+    }
+
+    .form-control::placeholder {
+      color: #94a3b8;
+    }
+
+    .form-control:focus, .form-select:focus {
+      background-color: rgba(15, 23, 42, 0.85) !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 0.22rem rgba(56, 189, 248, 0.22) !important;
+    }
+
+    /* Custom Status Radio Buttons */
+    .status-toggle-group .btn-check:checked + .btn-outline-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #10b981;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+    }
+
+    .status-toggle-group .btn-check:checked + .btn-outline-danger {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      border-color: #f43f5e;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(244, 63, 94, 0.4);
+    }
+
+    /* Leaderboard Glass Items & Medals */
+    .leaderboard-item {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .leaderboard-item:hover {
+      background: rgba(51, 65, 85, 0.62);
+      transform: translateX(3px);
+    }
+
+    .rank-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .rank-1 { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 2px solid #f59e0b; box-shadow: 0 0 12px rgba(245, 158, 11, 0.35); }
+    .rank-2 { background: rgba(148, 163, 184, 0.22); color: #e2e8f0; border: 2px solid #94a3b8; }
+    .rank-3 { background: rgba(251, 146, 60, 0.22); color: #fdba74; border: 2px solid #fb923c; }
+    .rank-other { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.45); }
+
+    /* Student Circular Avatars */
+    .student-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45);
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+    }
+    .student-avatar-sm {
+      width: 34px;
+      height: 34px;
+    }
+    .student-avatar-lg {
+      width: 88px;
+      height: 88px;
+      border-width: 3px;
+    }
+    .student-avatar-xl {
+      width: 156px;
+      height: 156px;
+      border-width: 4px;
+      border-color: rgba(34, 211, 238, 0.8);
+      box-shadow: 0 14px 32px rgba(6, 182, 212, 0.35), 0 0 0 5px rgba(99, 102, 241, 0.18);
+    }
+    .student-clickable-name {
+      cursor: pointer;
+      transition: color 0.18s ease, text-shadow 0.18s ease;
+    }
+    .student-clickable-name:hover {
+      color: #38bdf8 !important;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Responsive Chart Containers */
+    .chart-wrapper {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    /* Toast Notification Box */
+    #toastContainer {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1080;
+    }
+
+    /* Glass Table Styling */
+    .table-responsive {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .table {
+      --bs-table-bg: transparent;
+      --bs-table-hover-bg: rgba(99, 102, 241, 0.12);
+      --bs-table-border-color: rgba(148, 163, 184, 0.14);
+      color: #e2e8f0;
+    }
+    .table thead th {
+      background-color: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      color: #94a3b8;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+    }
+
+    /* Admin Locked Overlay & Badge Styling */
+    .admin-locked-wrapper {
+      position: relative;
+      min-height: 440px;
+    }
+    .admin-lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 14, 28, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: var(--card-radius);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.75rem;
+      border: 1px dashed rgba(99, 102, 241, 0.45);
+    }
+    .lock-shield-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.45);
+    }
+
+    /* Glassmorphic Modals */
+    .modal-content {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #f8fafc;
+    }
+
+    /* Premium Gradient Buttons */
+    .btn-gradient-primary {
+      background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .btn-gradient-primary:hover {
+      color: #ffffff;
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(6, 182, 212, 0.42);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ANIMATED FLOATING PARTICLES BACKGROUND -->
+  <canvas id="particlesCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- TOP GLASSMORPHISM NAVIGATION & 3D ABIGAIL LOGO -->
+    <header class="hero-navbar py-4 mb-4">
+      <div class="container">
+        <div class="row align-items-center g-3">
+          <div class="col-lg-6">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <!-- Custom 3D Logo for Abigail -->
+              <div class="abigail-3d-brand" title="Abigail School Attendance Suite">
+                <div class="abigail-3d-cube">
+                  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M24 6L8 40H16.5L19.8 32.5H28.2L31.5 40H40L24 6ZM22.2 25.5L24 20.6L25.8 25.5H22.2Z" fill="white"/>
+                    <circle cx="38" cy="11" r="4" fill="#34D399"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="abigail-3d-wordmark">Abigail</span>
+                    <span class="abigail-subtitle-pill d-none d-sm-inline-flex">
+                      <i class="bi bi-stars"></i> Attendance Pro
+                    </span>
+                  </div>
+                  <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                    <span class="text-light opacity-75 small fw-medium">School Attendance Dashboard</span>
+                    <span id="navAuthBadge" class="badge rounded-pill bg-warning text-dark px-3 py-1">
+                      <i class="bi bi-lock-fill me-1"></i> Viewer Mode (Locked)
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secure Admin Lock/Unlock & JSON Toolbar -->
+          <div class="col-lg-6 text-lg-end">
+            <div class="d-flex flex-wrap gap-2 justify-content-lg-end align-items-center">
+              <!-- Primary Unlock / Lock Button -->
+              <button type="button" id="btnToggleAdminAuth" class="btn btn-warning text-dark fw-bold rounded-pill px-3 shadow-sm">
+                <i class="bi bi-unlock-fill me-1"></i> Unlock Admin
+              </button>
+
+              <!-- Export JSON -->
+              <button type="button" id="btnExportJson" class="btn btn-outline-info fw-semibold rounded-pill px-3 shadow-sm">
+                <i class="bi bi-download me-1"></i> Export JSON
+              </button>
+
+              <!-- Student Roster Directory (Viewable by All, Editable in Admin) -->
+              <button type="button" id="btnOpenRoster" class="btn btn-outline-light fw-semibold rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#studentRosterModal">
+                <i class="bi bi-person-badge-fill me-1 text-info"></i> Students (<span id="rosterCountBadge">0</span>)
+              </button>
+
+              <!-- Admin-Only Toolbar Actions (Visible when unlocked) -->
+              <div id="adminOnlyToolbar" class="d-none d-flex flex-wrap gap-2">
+                <button type="button" id="btnOpenAddStudent" class="btn btn-gradient-primary fw-semibold rounded-pill px-3 shadow-sm" onclick="openStudentModal()">
+                  <i class="bi bi-person-plus-fill me-1"></i> Add Student
+                </button>
+
+                <label for="inputImportJson" class="btn btn-outline-light fw-semibold rounded-pill px-3 mb-0" style="cursor: pointer;">
+                  <i class="bi bi-upload me-1"></i> Import JSON
+                </label>
+                <input type="file" id="inputImportJson" accept=".json,application/json" class="d-none" />
+
+                <button type="button" class="btn btn-outline-light fw-semibold rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#changePinModal">
+                  <i class="bi bi-key-fill me-1"></i> Change PIN
+                </button>
+
+                <button type="button" id="btnResetSample" class="btn btn-danger fw-semibold rounded-pill px-3 shadow-sm">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container pb-5">
+
+      <!-- 1. FOUR KEY GLASSMORPHISM KPI STAT CARDS -->
+      <section aria-label="Attendance Summary Statistics" class="row g-3 mb-4">
+        <!-- Total Attendance -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="dashboard-card stat-card p-3 h-100 d-flex align-items-center gap-3">
+            <div class="stat-icon bg-primary bg-opacity-25 text-info">
+              <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+              <div class="text-secondary small fw-semibold text-uppercase">Total Attendance</div>
+              <div class="h3 fw-bold mb-0 text-white" id="statTotalAttendance">0 / 0</div>
+              <div class="small text-secondary" id="statTotalStudents">0 Unique Students</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overall Attendance % -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="dashboard-card stat-card p-3 h-100 d-flex align-items-center gap-3">
+            <div class="stat-icon bg-success bg-opacity-25 text-success">
+              <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div>
+              <div class="text-secondary small fw-semibold text-uppercase">Attendance %</div>
+              <div class="h3 fw-bold mb-0 text-success" id="statOverallPercent">0%</div>
+              <div class="small text-secondary" id="statAbsentCount">0 Absences recorded</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Attendance -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="dashboard-card stat-card p-3 h-100 d-flex align-items-center gap-3">
+            <div class="stat-icon bg-info bg-opacity-25 text-info">
+              <i class="bi bi-calendar-check-fill"></i>
+            </div>
+            <div class="w-100">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="text-secondary small fw-semibold text-uppercase">Daily Attendance</span>
+              </div>
+              <div class="h3 fw-bold mb-0 text-white" id="statDailyPercent">0%</div>
+              <div class="small text-secondary text-truncate" id="statDailyDetail">0/0 on Selected Date</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Attendance -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="dashboard-card stat-card p-3 h-100 d-flex align-items-center gap-3">
+            <div class="stat-icon bg-warning bg-opacity-25 text-warning">
+              <i class="bi bi-calendar-week-fill"></i>
+            </div>
+            <div>
+              <div class="text-secondary small fw-semibold text-uppercase">Weekly Attendance</div>
+              <div class="h3 fw-bold mb-0 text-warning" id="statWeeklyPercent">0%</div>
+              <div class="small text-secondary" id="statWeeklyDetail">0/0 in 7-Day Window</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SECURE ADMIN FORM + INTERACTIVE CHARTS ROW -->
+      <section class="row g-4 mb-4">
+        <!-- Teacher Admin Form (Protected by Glass Lock Overlay when Locked) -->
+        <div class="col-12 col-lg-4">
+          <div class="dashboard-card p-4 h-100 admin-locked-wrapper">
+
+            <!-- LOCKED OVERLAY (Shown when Admin Mode is Locked) -->
+            <div id="adminFormLockOverlay" class="admin-lock-overlay">
+              <div class="lock-shield-circle mb-3">
+                <i class="bi bi-lock-fill"></i>
+              </div>
+              <h3 class="h5 fw-bold text-white mb-1">Admin Form Locked</h3>
+              <p class="text-secondary small mb-3">
+                You are currently in <strong class="text-light">Read-Only Viewer Mode</strong>. Unlock Admin Mode with the teacher PIN to add, edit, or delete attendance records.
+              </p>
+              <button type="button" class="btn btn-gradient-primary fw-bold rounded-pill px-4 py-2 mb-2" onclick="openUnlockModal()">
+                <i class="bi bi-key-fill me-1"></i> Unlock Admin Mode
+              </button>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success rounded-pill px-3 py-2">
+                  <i class="bi bi-shield-check me-1"></i> Admin Active
+                </span>
+                <h2 class="h5 mb-0 fw-bold text-white">Teacher Entry</h2>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-light rounded-pill" onclick="lockAdminMode()" title="Lock Admin Session">
+                <i class="bi bi-lock"></i> Lock
+              </button>
+            </div>
+            <p class="text-secondary small mb-3">
+              Add single records or use <strong class="text-light">Quick Bulk Mark</strong> to mark an entire class at once.
+            </p>
+
+            <form id="attendanceForm" novalidate>
+              <!-- Student Name with Datalist autocomplete & Live Avatar Preview -->
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label for="studentName" class="form-label fw-semibold small text-light mb-0">Student Name</label>
+                  <button type="button" class="btn btn-link btn-sm text-info p-0 text-decoration-none fw-semibold" onclick="openStudentModal()">
+                    <i class="bi bi-person-plus-fill me-1"></i>New Student Profile
+                  </button>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <img id="quickFormAvatarPreview" src="" alt="Student Avatar" class="student-avatar" />
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person text-info"></i></span>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="studentName"
+                      list="studentSuggestions"
+                      placeholder="e.g. Leo Carter"
+                      required
+                    />
+                    <datalist id="studentSuggestions"></datalist>
+                    <label for="quickPhotoInput" class="btn btn-outline-info mb-0 d-flex align-items-center" title="Upload or update student picture">
+                      <i class="bi bi-camera-fill"></i>
+                    </label>
+                    <input type="file" id="quickPhotoInput" accept="image/*" class="d-none" />
+                  </div>
+                </div>
+                <div class="form-text small text-secondary" id="quickPhotoHint">
+                  Click the camera icon to upload/update this student's photo.
+                </div>
+                <div class="invalid-feedback">Please enter the student's name.</div>
+              </div>
+
+              <!-- Class Dropdown -->
+              <div class="mb-3">
+                <label for="studentClass" class="form-label fw-semibold small text-light">Class</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-easel text-info"></i></span>
+                  <select class="form-select" id="studentClass" required>
+                    <option value="Grade 5A">Grade 5A</option>
+                    <option value="Grade 5B">Grade 5B</option>
+                    <option value="Grade 6A">Grade 6A</option>
+                    <option value="Grade 6B">Grade 6B</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Date Picker -->
+              <div class="mb-3">
+                <label for="attendanceDate" class="form-label fw-semibold small text-light">Date</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-calendar-event text-info"></i></span>
+                  <input type="date" class="form-control" id="attendanceDate" required />
+                </div>
+                <div class="form-text small text-secondary">Changing date updates Daily &amp; Weekly cards!</div>
+              </div>
+
+              <!-- Present / Absent Toggle -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold small text-light d-block">Status</label>
+                <div class="btn-group w-100 status-toggle-group" role="group" aria-label="Attendance Status">
+                  <input type="radio" class="btn-check" name="attendanceStatus" id="statusPresent" value="Present" checked />
+                  <label class="btn btn-outline-success fw-semibold py-2" for="statusPresent">
+                    <i class="bi bi-check-circle-fill me-1"></i> Present
+                  </label>
+
+                  <input type="radio" class="btn-check" name="attendanceStatus" id="statusAbsent" value="Absent" />
+                  <label class="btn btn-outline-danger fw-semibold py-2" for="statusAbsent">
+                    <i class="bi bi-x-circle-fill me-1"></i> Absent
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-gradient-primary w-100 py-2 fw-bold rounded-3 mb-3">
+                <i class="bi bi-plus-circle-fill me-1"></i> Submit Attendance
+              </button>
+            </form>
+
+            <!-- Bulk Quick-Mark Helper -->
+            <div class="pt-3 border-top border-secondary border-opacity-25">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-bold text-info text-uppercase">
+                  <i class="bi bi-lightning-charge-fill text-warning"></i> Bulk Class Quick-Mark
+                </span>
+                <span class="badge bg-dark bg-opacity-75 text-secondary border border-secondary border-opacity-25 small">Selected Class &amp; Date</span>
+              </div>
+              <div class="row g-2">
+                <div class="col-6">
+                  <button type="button" id="btnBulkPresent" class="btn btn-sm btn-outline-success w-100 fw-semibold rounded-3">
+                    <i class="bi bi-check2-all me-1"></i> Mark All Present
+                  </button>
+                </div>
+                <div class="col-6">
+                  <button type="button" id="btnBulkAbsent" class="btn btn-sm btn-outline-danger w-100 fw-semibold rounded-3">
+                    <i class="bi bi-x-lg me-1"></i> Mark All Absent
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pie Chart & Bar Chart Cards -->
+        <div class="col-12 col-lg-8">
+          <div class="row g-4 h-100">
+            <!-- Pie / Doughnut Chart Card -->
+            <div class="col-12 col-md-5">
+              <div class="dashboard-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <h2 class="h5 mb-0 fw-bold text-white">Present vs Absent</h2>
+                  <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 rounded-pill">Pie Chart</span>
+                </div>
+                <p class="text-secondary small mb-3">Overall ratio across all recorded entries.</p>
+                <div class="chart-wrapper my-auto">
+                  <canvas id="attendancePieChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bar Chart Card -->
+            <div class="col-12 col-md-7">
+              <div class="dashboard-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                  <div>
+                    <h2 class="h5 mb-0 fw-bold text-white" id="barChartTitle">Attendance % by Class</h2>
+                    <p class="text-secondary small mb-0" id="barChartSubtitle">Comparing attendance rate across classes.</p>
+                  </div>
+                  <div class="btn-group btn-group-sm" role="group" aria-label="Bar chart mode">
+                    <button type="button" class="btn btn-info text-dark fw-semibold active" id="btnBarByClass">By Class</button>
+                    <button type="button" class="btn btn-outline-info" id="btnBarByDay">By Date</button>
+                  </div>
+                </div>
+                <div class="chart-wrapper my-auto">
+                  <canvas id="attendanceBarChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BONUS TOP 5 STUDENTS + ATTENDANCE RECORDS TABLE -->
+      <section class="row g-4">
+        <!-- Bonus: Top 5 Students with Best Attendance -->
+        <div class="col-12 col-lg-4">
+          <div class="dashboard-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-trophy-fill text-warning fs-4"></i>
+                <h2 class="h5 mb-0 fw-bold text-white">Top 5 Students</h2>
+              </div>
+              <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 rounded-pill">Leaderboard</span>
+            </div>
+            <p class="text-secondary small mb-3">
+              Students ranked by highest attendance percentage (and total days present).
+            </p>
+
+            <div id="topStudentsList" class="d-flex flex-column gap-2">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Attendance Records Table -->
+        <div class="col-12 col-lg-8">
+          <div class="dashboard-card p-4 h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h2 class="h5 mb-0 fw-bold text-white">Attendance Records Table</h2>
+                <p class="text-secondary small mb-0">Filter, search, or manage individual entries.</p>
+              </div>
+
+              <!-- Table Filters -->
+              <div class="d-flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  id="searchStudentInput"
+                  class="form-control form-control-sm"
+                  placeholder="Search student..."
+                  style="width: 165px;"
+                />
+                <select id="filterClassSelect" class="form-select form-select-sm" style="width: 130px;">
+                  <option value="ALL">All Classes</option>
+                  <option value="Grade 5A">Grade 5A</option>
+                  <option value="Grade 5B">Grade 5B</option>
+                  <option value="Grade 6A">Grade 6A</option>
+                  <option value="Grade 6B">Grade 6B</option>
+                </select>
+                <select id="filterStatusSelect" class="form-select form-select-sm" style="width: 125px;">
+                  <option value="ALL">All Status</option>
+                  <option value="Present">Present</option>
+                  <option value="Absent">Absent</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="max-height: 390px;">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="sticky-top">
+                  <tr>
+                    <th>Date</th>
+                    <th>Student Name</th>
+                    <th>Class</th>
+                    <th>Status</th>
+                    <th class="text-end" id="tableActionHeader">Admin Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recordsTableBody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2 small text-secondary">
+              <span id="tableCountLabel">Showing 0 records</span>
+              <span id="tableModeHint">Read-Only Mode: Unlock Admin to edit or delete records</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL 1: ADMIN UNLOCK PIN MODAL -->
+  <div class="modal fade" id="adminUnlockModal" tabindex="-1" aria-labelledby="adminUnlockModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content shadow-lg rounded-4">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold text-white" id="adminUnlockModalLabel">
+            <i class="bi bi-shield-lock-fill text-info me-2"></i>Unlock Admin
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="unlockPinForm">
+          <div class="modal-body">
+            <p class="text-secondary small mb-3">
+              Enter your Teacher Admin PIN to enable editing, bulk marking, and student profile uploads.
+            </p>
+            <div class="mb-2">
+              <label for="adminPinInput" class="form-label small fw-semibold text-light">Admin PIN</label>
+              <input
+                type="password"
+                inputmode="numeric"
+                class="form-control form-control-lg text-center fw-bold tracking-widest"
+                id="adminPinInput"
+                placeholder="••••"
+                maxlength="8"
+                required
+              />
+              <div id="pinErrorFeedback" class="text-danger small mt-1 d-none">
+                <i class="bi bi-exclamation-circle-fill me-1"></i>Incorrect PIN. Please try again.
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-0 pt-0 flex-column gap-2">
+            <button type="submit" class="btn btn-gradient-primary w-100 fw-bold rounded-pill">
+              <i class="bi bi-unlock-fill me-1"></i> Unlock Dashboard
+            </button>
+            <button type="button" id="btnDemoUnlock" class="btn btn-sm btn-outline-info w-100 rounded-pill">
+              1-Click Demo Unlock
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CHANGE ADMIN PIN MODAL -->
+  <div class="modal fade" id="changePinModal" tabindex="-1" aria-labelledby="changePinModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content shadow-lg rounded-4">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold text-white" id="changePinModalLabel">
+            <i class="bi bi-key-fill text-warning me-2"></i>Change Admin PIN
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="changePinForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <input type="text" id="rosterSearchInput" class="form-control" placeholder="Search roster by student name or class..." />
+            </div>
+            <div id="studentRosterGrid" class="row g-3">
+              <!-- Dynamically populated student cards -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 5: CLICKABLE STUDENT DETAIL & LARGE PHOTO MODAL -->
+    <div class="modal fade" id="studentDetailModal" tabindex="-1" aria-labelledby="studentDetailModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content shadow-lg rounded-4">
+          <div class="modal-header border-bottom border-secondary border-opacity-25">
+            <h5 class="modal-title fw-bold text-white" id="studentDetailModalLabel">
+              <i class="bi bi-person-vcard-fill text-info me-2"></i>Student Profile &amp; Attendance Summary
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="studentDetailModalBody">
+            <!-- Dynamically populated when clicking a student's name -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Non-Blocking Toast Notification Container -->
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD / EDIT STUDENT PROFILE & PHOTO MODAL -->
+  <div class="modal fade" id="studentProfileModal" tabindex="-1" aria-labelledby="studentProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg rounded-4">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold text-white" id="studentProfileModalLabel">
+            <i class="bi bi-person-plus-fill text-info me-2"></i>Add New Student
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="studentProfileForm">
+          <div class="modal-body">
+            <input type="hidden" id="editStudentId" value="" />
+
+            <!-- Circular Photo Upload & Live Preview -->
+            <div class="d-flex flex-column align-items-center text-center mb-3 p-3 rounded-4 border border-secondary border-opacity-25 bg-dark bg-opacity-25">
+              <img id="modalStudentAvatarPreview" src="" alt="Preview" class="student-avatar student-avatar-lg mb-2" />
+              <div class="d-flex flex-wrap gap-2 justify-content-center mt-1">
+                <label for="modalStudentPhotoInput" class="btn btn-sm btn-gradient-primary rounded-pill px-3 mb-0" style="cursor: pointer;">
+                  <i class="bi bi-camera-fill me-1"></i> Upload Picture
+                </label>
+                <input type="file" id="modalStudentPhotoInput" accept="image/*" class="d-none" />
+                <button type="button" id="btnRemoveModalPhoto" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                  <i class="bi bi-trash me-1"></i> Remove Photo
+                </button>
+              </div>
+              <small class="text-secondary mt-2">Auto-optimized to 160x160px for fast JSON &amp; browser storage.</small>
+            </div>
+
+            <!-- Student Name -->
+            <div class="mb-3">
+              <label for="modalStudentName" class="form-label fw-semibold small text-light">Student Full Name</label>
+              <input type="text" class="form-control" id="modalStudentName" placeholder="e.g. Chloe Bennett" required />
+            </div>
+
+            <!-- Class (Select existing or type a new class name) -->
+            <div class="mb-3">
+              <label for="modalStudentClass" class="form-label fw-semibold small text-light">Class</label>
+              <input
+                type="text"
+                class="form-control"
+                id="modalStudentClass"
+                list="classSuggestionsList"
+                placeholder="Select or type a new class (e.g. Grade 7A)"
+                required
+              />
+              <datalist id="classSuggestionsList"></datalist>
+            </div>
+
+            <!-- Optional Initial Attendance Status when Adding New Student -->
+            <div id="initialAttendanceSection" class="p-3 rounded-3 border border-info border-opacity-25 bg-info bg-opacity-10">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="chkLogInitialAttendance" checked />
+                <label class="form-check-label small fw-semibold text-white" for="chkLogInitialAttendance">
+                  Also log initial attendance for <span id="modalInitialDateLabel" class="text-info">today</span>
+                </label>
+              </div>
+              <div class="btn-group btn-group-sm w-100 status-toggle-group" role="group">
+                <input type="radio" class="btn-check" name="modalInitialStatus" id="modalStatusPresent" value="Present" checked />
+                <label class="btn btn-outline-success fw-semibold" for="modalStatusPresent">
+                  <i class="bi bi-check-circle-fill me-1"></i> Present
+                </label>
+                <input type="radio" class="btn-check" name="modalInitialStatus" id="modalStatusAbsent" value="Absent" />
+                <label class="btn btn-outline-danger fw-semibold" for="modalStatusAbsent">
+                  <i class="bi bi-x-circle-fill me-1"></i> Absent
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-gradient-primary fw-bold rounded-pill px-4">
+              <i class="bi bi-check-lg me-1"></i> Save Student
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: STUDENT ROSTER DIRECTORY MODAL -->
+  <div class="modal fade" id="studentRosterModal" tabindex="-1" aria-labelledby="studentRosterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content shadow-lg rounded-4">
+        <div class="modal-header border-bottom border-secondary border-opacity-25">
+          <div>
+            <h5 class="modal-title fw-bold text-white" id="studentRosterModalLabel">
+              <i class="bi bi-people-fill text-info me-2"></i>Student Roster &amp; Profiles
+            </h5>
+            <p class="text-secondary small mb-0">View all enrolled students, classes, and attendance rates.</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" id="btnRosterAddStudent" class="btn btn-sm btn-gradient-primary fw-semibold rounded-pill px-3 d-none" onclick="openStudentModal()">
+              <i class="bi bi-person-plus-fill me-1"></i> Add Student
+            </button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <input type="text" id="rosterSearchInput" class="form-control" placeholder="Search roster by student name or class..." />
+          </div>
+          <div id="studentRosterGrid" class="row g-3">
+            <!-- Dynamically populated student cards -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: CLICKABLE STUDENT DETAIL & LARGE PHOTO MODAL -->
+  <div class="modal fade" id="studentDetailModal" tabindex="-1" aria-labelledby="studentDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content shadow-lg rounded-4">
+        <div class="modal-header border-bottom border-secondary border-opacity-25">
+          <h5 class="modal-title fw-bold text-white" id="studentDetailModalLabel">
+            <i class="bi bi-person-vcard-fill text-info me-2"></i>Student Profile &amp; Attendance Summary
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="studentDetailModalBody">
+          <!-- Dynamically populated when clicking a student's name -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Non-Blocking Toast Notification Container -->
+  <div id="toastContainer"></div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /**
+     * =========================================================================
+     * FLOATING PARTICLES BACKGROUND ENGINE
+     * Renders glowing, drifting bokeh & constellation particles on <canvas>
+     * =========================================================================
+     */
+    function initFloatingParticles() {
+      const canvas = document.getElementById('particlesCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      const palette = [
+        'rgba(99, 102, 241, 0.55)',  // Indigo
+        'rgba(6, 182, 212, 0.55)',   // Cyan
+        'rgba(56, 189, 248, 0.45)',  // Sky
+        'rgba(16, 185, 129, 0.40)'   // Emerald
+      ];
+
+      const particleCount = Math.min(65, Math.floor((width * height) / 22000));
+      const particles = Array.from({ length: particleCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: Math.random() * 2.4 + 1.1,
+        vx: (Math.random() - 0.5) * 0.42,
+        vy: (Math.random() - 0.5) * 0.42 - 0.12,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        pulse: Math.random() * Math.PI * 2
+      }));
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.pulse += 0.02;
+
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+          if (p.y < -10) p.y = height + 10;
+          if (p.y > height + 10) p.y = -10;
+
+          const currentRadius = p.radius + Math.sin(p.pulse) * 0.45;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(0.6, currentRadius), 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+
+          // Subtle connecting lines between nearby particles
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - dist / 130) * 0.14})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+
+        requestAnimationFrame(animateParticles);
+      }
+
+      animateParticles();
+    }
+
+    /**
+     * =========================================================================
+     * ABIGAIL SCHOOL ATTENDANCE DASHBOARD - APPLICATION LOGIC
+     * Stores student profiles (with photos), attendance records & PIN in
+     * localStorage + unified JSON export/import.
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'school_attendance_records_v2';
+    const STUDENTS_STORAGE_KEY = 'school_attendance_students_v1';
+    const PIN_STORAGE_KEY = 'school_attendance_admin_pin_v2';
+    const SESSION_UNLOCK_KEY = 'school_attendance_unlocked_session';
+    const DEFAULT_PIN = '202627';
+
+    // Generate crisp gradient SVG initials avatar when no photo is uploaded
+    function generateInitialsAvatarSVG(name = 'ST') {
+      const clean = String(name || 'ST').trim();
+      const parts = clean.split(/\s+/).filter(Boolean);
+      const initials = parts.length >= 2
+        ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+        : clean.slice(0, 2).toUpperCase() || 'ST';
+
+      const palettes = [
+        ['#4f46e5', '#06b6d4'],
+        ['#059669', '#0ea5e9'],
+        ['#7c3aed', '#ec4899'],
+        ['#2563eb', '#10b981'],
+        ['#d97706', '#f43f5e']
+      ];
+      let hash = 0;
+      for (let i = 0; i < clean.length; i++) {
+        hash = clean.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const [c1, c2] = palettes[Math.abs(hash) % palettes.length];
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="120" rx="60" fill="url(#g)"/>
+        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="44">${initials}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // Compress & resize uploaded image to 160x160 JPEG data URL via offscreen canvas
+    function compressImageFile(file, maxSize = 160, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('Please select a valid image file.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = maxSize;
+            canvas.height = maxSize;
+            const ctx = canvas.getContext('2d');
+
+            // Center-crop square from source image
+            const side = Math.min(img.width, img.height);
+            const sx = (img.width - side) / 2;
+            const sy = (img.height - side) / 2;
+
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => reject(new Error('Could not decode image.'));
+          img.src = event.target.result;
+        };
+        reader.onerror = () => reject(new Error('Failed to read image file.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Helper: Get ISO date string (YYYY-MM-DD) offset by N days from today
+    function getRelativeDateISO(daysOffset = 0) {
+      const date = new Date();
+      date.setDate(date.getDate() + daysOffset);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // Realistic sample dataset anchored around today's date
+    function createSampleData() {
+      const d0 = getRelativeDateISO(0);
+      const d1 = getRelativeDateISO(-1);
+      const d2 = getRelativeDateISO(-2);
+      const d3 = getRelativeDateISO(-3);
+      const d4 = getRelativeDateISO(-4);
+
+      return [
+        { id: 1,  studentName: 'Maya Lin',       studentClass: 'Grade 5A', date: d4, status: 'Present' },
+        { id: 2,  studentName: 'Leo Carter',     studentClass: 'Grade 5A', date: d4, status: 'Present' },
+        { id: 3,  studentName: 'Noah Patel',     studentClass: 'Grade 5B', date: d4, status: 'Absent'  },
+        { id: 4,  studentName: 'Sofia Gomez',    studentClass: 'Grade 6A', date: d4, status: 'Present' },
+        { id: 5,  studentName: 'Liam O’Connor',  studentClass: 'Grade 6B', date: d4, status: 'Present' },
+
+        { id: 6,  studentName: 'Maya Lin',       studentClass: 'Grade 5A', date: d3, status: 'Present' },
+        { id: 7,  studentName: 'Leo Carter',     studentClass: 'Grade 5A', date: d3, status: 'Present' },
+        { id: 8,  studentName: 'Noah Patel',     studentClass: 'Grade 5B', date: d3, status: 'Present' },
+        { id: 9,  studentName: 'Sofia Gomez',    studentClass: 'Grade 6A', date: d3, status: 'Present' },
+        { id: 10, studentName: 'Ava Brooks',     studentClass: 'Grade 6A', date: d3, status: 'Absent'  },
+        { id: 11, studentName: 'Liam O’Connor',  studentClass: 'Grade 6B', date: d3, status: 'Present' },
+
+        { id: 12, studentName: 'Maya Lin',       studentClass: 'Grade 5A', date: d2, status: 'Present' },
+        { id: 13, studentName: 'Leo Carter',     studentClass: 'Grade 5A', date: d2, status: 'Absent'  },
+        { id: 14, studentName: 'Noah Patel',     studentClass: 'Grade 5B', date: d2, status: 'Present' },
+        { id: 15, studentName: 'Sofia Gomez',    studentClass: 'Grade 6A', date: d2, status: 'Present' },
+        { id: 16, studentName: 'Ava Brooks',     studentClass: 'Grade 6A', date: d2, status: 'Present' },
+        { id: 17, studentName: 'Ethan Wright',   studentClass: 'Grade 5B', date: d2, status: 'Present' },
+
+        { id: 18, studentName: 'Maya Lin',       studentClass: 'Grade 5A', date: d1, status: 'Present' },
+        { id: 19, studentName: 'Leo Carter',     studentClass: 'Grade 5A', date: d1, status: 'Present' },
+        { id: 20, studentName: 'Noah Patel',     studentClass: 'Grade 5B', date: d1, status: 'Present' },
+        { id: 21, studentName: 'Sofia Gomez',    studentClass: 'Grade 6A', date: d1, status: 'Present' },
+        { id: 22, studentName: 'Liam O’Connor',  studentClass: 'Grade 6B', date: d1, status: 'Present' },
+        { id: 23, studentName: 'Ethan Wright',   studentClass: 'Grade 5B', date: d1, status: 'Absent'  },
+
+        { id: 24, studentName: 'Maya Lin',       studentClass: 'Grade 5A', date: d0, status: 'Present' },
+        { id: 25, studentName: 'Leo Carter',     studentClass: 'Grade 5A', date: d0, status: 'Present' },
+        { id: 26, studentName: 'Noah Patel',     studentClass: 'Grade 5B', date: d0, status: 'Present' },
+        { id: 27, studentName: 'Sofia Gomez',    studentClass: 'Grade 6A', date: d0, status: 'Present' },
+        { id: 28, studentName: 'Ava Brooks',     studentClass: 'Grade 6A', date: d0, status: 'Present' },
+        { id: 29, studentName: 'Liam O’Connor',  studentClass: 'Grade 6B', date: d0, status: 'Absent'  },
+        { id: 30, studentName: 'Ethan Wright',   studentClass: 'Grade 5B', date: d0, status: 'Present' }
+      ];
+    }
+
+    function createSampleStudents() {
+      return [
+        { id: 501, name: 'Maya Lin',      className: 'Grade 5A', photoDataUrl: '' },
+        { id: 502, name: 'Leo Carter',    className: 'Grade 5A', photoDataUrl: '' },
+        { id: 503, name: 'Noah Patel',    className: 'Grade 5B', photoDataUrl: '' },
+        { id: 504, name: 'Sofia Gomez',   className: 'Grade 6A', photoDataUrl: '' },
+        { id: 505, name: 'Ava Brooks',    className: 'Grade 6A', photoDataUrl: '' },
+        { id: 506, name: 'Liam O’Connor', className: 'Grade 6B', photoDataUrl: '' },
+        { id: 507, name: 'Ethan Wright',  className: 'Grade 5B', photoDataUrl: '' }
+      ];
+    }
+
+    // Application State
+    let studentProfiles = [];
+    let attendanceRecords = [];
+    let pendingQuickPhotoDataUrl = '';
+    let pendingModalPhotoDataUrl = '';
+    let isAdminUnlocked = false;
+    let barChartMode = 'class'; // 'class' or 'daily'
+    let pieChartInstance = null;
+    let barChartInstance = null;
+    let unlockModalInstance = null;
+    let changePinModalInstance = null;
+    let studentProfileModalInstance = null;
+    let studentRosterModalInstance = null;
+    let studentDetailModalInstance = null;
+
+    function getStudentProfileByName(name) {
+      const key = String(name || '').trim().toLowerCase();
+      if (!key) return null;
+      return studentProfiles.find(s => s.name.trim().toLowerCase() === key) || null;
+    }
+
+    function getStudentAvatarUrl(name) {
+      const profile = getStudentProfileByName(name);
+      if (profile && profile.photoDataUrl) {
+        return profile.photoDataUrl;
+      }
+      return generateInitialsAvatarSVG(name || 'ST');
+    }
+
+    function upsertStudentProfile(name, className, photoDataUrl = null) {
+      const cleanName = String(name || '').trim();
+      const cleanClass = String(className || 'Grade 5A').trim();
+      if (!cleanName) return null;
+
+      let existing = getStudentProfileByName(cleanName);
+      if (existing) {
+        existing.name = cleanName;
+        existing.className = cleanClass;
+        if (photoDataUrl !== null) {
+          existing.photoDataUrl = photoDataUrl;
+        }
+      } else {
+        existing = {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          name: cleanName,
+          className: cleanClass,
+          photoDataUrl: photoDataUrl || ''
+        };
+        studentProfiles.push(existing);
+      }
+      saveStudentsToLocalStorage();
+      return existing;
+    }
+
+    function getStoredPin() {
+      try {
+        return localStorage.getItem(PIN_STORAGE_KEY) || DEFAULT_PIN;
+      } catch (e) {
+        return DEFAULT_PIN;
+      }
+    }
+
+    function applyAdminAuthUI() {
+      const badge = document.getElementById('navAuthBadge');
+      const toggleBtn = document.getElementById('btnToggleAdminAuth');
+      const adminToolbar = document.getElementById('adminOnlyToolbar');
+      const formOverlay = document.getElementById('adminFormLockOverlay');
+      const tableModeHint = document.getElementById('tableModeHint');
+      const rosterAddBtn = document.getElementById('btnRosterAddStudent');
+
+      if (isAdminUnlocked) {
+        badge.className = 'badge rounded-pill bg-success text-white px-3 py-1 shadow-sm';
+        badge.innerHTML = '<i class="bi bi-unlock-fill me-1"></i> Admin Mode (Unlocked)';
+
+        toggleBtn.className = 'btn btn-outline-light fw-bold rounded-pill px-3';
+        toggleBtn.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Lock Admin';
+
+        adminToolbar.classList.remove('d-none');
+        formOverlay.classList.add('d-none');
+        rosterAddBtn.classList.remove('d-none');
+        tableModeHint.textContent = 'Admin Mode active: click status toggle or trash icon to edit/delete';
+      } else {
+        badge.className = 'badge rounded-pill bg-warning text-dark px-3 py-1';
+        badge.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Viewer Mode (Locked)';
+
+        toggleBtn.className = 'btn btn-warning text-dark fw-bold rounded-pill px-3 shadow-sm';
+        toggleBtn.innerHTML = '<i class="bi bi-unlock-fill me-1"></i> Unlock Admin';
+
+        adminToolbar.classList.add('d-none');
+        formOverlay.classList.remove('d-none');
+        rosterAddBtn.classList.add('d-none');
+        tableModeHint.textContent = 'Read-Only Mode: Unlock Admin to edit or delete records';
+      }
+
+      renderRecordsTable();
+      renderStudentRoster();
+    }
+
+    window.openUnlockModal = function() {
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('pinErrorFeedback').classList.add('d-none');
+      unlockModalInstance.show();
+      setTimeout(() => document.getElementById('adminPinInput').focus(), 250);
+    };
+
+    window.lockAdminMode = function() {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+      applyAdminAuthUI();
+      showToast('Admin Dashboard locked. Switched to Read-Only Viewer Mode.', 'primary');
+    };
+
+    function unlockAdminSuccess() {
+      isAdminUnlocked = true;
+      sessionStorage.setItem(SESSION_UNLOCK_KEY, 'true');
+      unlockModalInstance.hide();
+      applyAdminAuthUI();
+      showToast('Admin Mode Unlocked! You can now add and manage records.', 'success');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const bgClass = type === 'danger' ? 'text-bg-danger' : (type === 'primary' ? 'text-bg-primary' : 'text-bg-success');
+      const iconClass = type === 'danger' ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill';
+
+      const toastEl = document.createElement('div');
+      toastEl.className = `toast align-items-center ${bgClass} border-0 shadow-lg rounded-3 mb-2`;
+      toastEl.setAttribute('role', 'alert');
+      toastEl.innerHTML = `
+        <div class="d-flex">
+          <div class="toast-body fw-semibold">
+            <i class="bi ${iconClass} me-2"></i>${escapeHTML(message)}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      `;
+      container.appendChild(toastEl);
+      const bsToast = new bootstrap.Toast(toastEl, { delay: 3200 });
+      bsToast.show();
+      toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function loadInitialData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            attendanceRecords = parsed;
+          }
+        } else {
+          attendanceRecords = createSampleData();
+          saveToLocalStorage();
+        }
+      } catch (err) {
+        console.warn('Could not read records from localStorage, loading sample data.', err);
+        attendanceRecords = createSampleData();
+        saveToLocalStorage();
+      }
+
+      try {
+        const savedStudents = localStorage.getItem(STUDENTS_STORAGE_KEY);
+        if (savedStudents) {
+          const parsedStudents = JSON.parse(savedStudents);
+          if (Array.isArray(parsedStudents)) {
+            studentProfiles = parsedStudents;
+          }
+        } else {
+          studentProfiles = createSampleStudents();
+          saveStudentsToLocalStorage();
+        }
+      } catch (err) {
+        console.warn('Could not read students from localStorage, loading sample roster.', err);
+        studentProfiles = createSampleStudents();
+        saveStudentsToLocalStorage();
+      }
+
+      // Ensure every student in attendanceRecords also exists in studentProfiles
+      attendanceRecords.forEach(rec => {
+        if (!getStudentProfileByName(rec.studentName)) {
+          studentProfiles.push({
+            id: Date.now() + Math.floor(Math.random() * 10000),
+            name: rec.studentName.trim(),
+            className: rec.studentClass,
+            photoDataUrl: ''
+          });
+        }
+      });
+      saveStudentsToLocalStorage();
+    }
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(attendanceRecords));
+      } catch (err) {
+        console.warn('LocalStorage save failed:', err);
+      }
+    }
+
+    function saveStudentsToLocalStorage() {
+      try {
+        localStorage.setItem(STUDENTS_STORAGE_KEY, JSON.stringify(studentProfiles));
+      } catch (err) {
+        showToast('Browser storage is full. Try using smaller student images.', 'danger');
+      }
+    }
+
+    function syncClassDropdowns() {
+      const baseClasses = ['Grade 5A', 'Grade 5B', 'Grade 6A', 'Grade 6B'];
+      const allClasses = [...new Set([
+        ...baseClasses,
+        ...studentProfiles.map(s => s.className),
+        ...attendanceRecords.map(r => r.studentClass)
+      ])].filter(Boolean);
+
+      const formSelect = document.getElementById('studentClass');
+      const currentFormVal = formSelect.value;
+      formSelect.innerHTML = allClasses
+        .map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`)
+        .join('');
+      if (allClasses.includes(currentFormVal)) formSelect.value = currentFormVal;
+
+      const filterSelect = document.getElementById('filterClassSelect');
+      const currentFilterVal = filterSelect.value;
+      filterSelect.innerHTML = `<option value="ALL">All Classes</option>` +
+        allClasses.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+      if (currentFilterVal === 'ALL' || allClasses.includes(currentFilterVal)) {
+        filterSelect.value = currentFilterVal;
+      }
+
+      const classDatalist = document.getElementById('classSuggestionsList');
+      if (classDatalist) {
+        classDatalist.innerHTML = allClasses.map(c => `<option value="${escapeHTML(c)}"></option>`).join('');
+      }
+    }
+
+    function updateQuickFormAvatarPreview() {
+      const nameVal = document.getElementById('studentName').value.trim();
+      const avatarEl = document.getElementById('quickFormAvatarPreview');
+      const hintEl = document.getElementById('quickPhotoHint');
+
+      if (pendingQuickPhotoDataUrl) {
+        avatarEl.src = pendingQuickPhotoDataUrl;
+        hintEl.innerHTML = `<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>New photo ready to save!</span>`;
+        return;
+      }
+
+      const existing = getStudentProfileByName(nameVal);
+      if (existing) {
+        avatarEl.src = existing.photoDataUrl || generateInitialsAvatarSVG(existing.name);
+        document.getElementById('studentClass').value = existing.className;
+        hintEl.textContent = existing.photoDataUrl
+          ? `Loaded ${existing.name}'s profile photo (${existing.className}).`
+          : `Existing student (${existing.className}). Click camera to add a photo.`;
+      } else {
+        avatarEl.src = generateInitialsAvatarSVG(nameVal || 'New');
+        hintEl.textContent = 'Click the camera icon to upload/update this student’s photo.';
+      }
+    }
+
+    function refreshDashboard() {
+      syncClassDropdowns();
+      updateSummaryCards();
+      updateStudentDatalist();
+      updateQuickFormAvatarPreview();
+      document.getElementById('rosterCountBadge').textContent = studentProfiles.length;
+      renderCharts();
+      renderTop5Students();
+      renderRecordsTable();
+      renderStudentRoster();
+    }
+
+    function updateSummaryCards() {
+      const totalEntries = attendanceRecords.length;
+      const presentEntries = attendanceRecords.filter(r => r.status === 'Present').length;
+      const absentEntries = totalEntries - presentEntries;
+      const overallPct = totalEntries > 0 ? Math.round((presentEntries / totalEntries) * 100) : 0;
+
+      const uniqueNames = new Set([
+        ...studentProfiles.map(s => s.name.trim().toLowerCase()),
+        ...attendanceRecords.map(r => r.studentName.trim().toLowerCase())
+      ]);
+      const uniqueStudents = uniqueNames.size;
+
+      document.getElementById('statTotalAttendance').textContent = `${presentEntries} / ${totalEntries}`;
+      document.getElementById('statTotalStudents').textContent = `${uniqueStudents} Unique Student${uniqueStudents === 1 ? '' : 's'}`;
+      document.getElementById('statOverallPercent').textContent = `${overallPct}%`;
+      document.getElementById('statAbsentCount').textContent = `${absentEntries} Absence${absentEntries === 1 ? '' : 's'} recorded`;
+
+      // Daily Attendance (for date currently selected in form)
+      const selectedDate = document.getElementById('attendanceDate').value || getRelativeDateISO(0);
+      const dailyRecords = attendanceRecords.filter(r => r.date === selectedDate);
+      const dailyPresent = dailyRecords.filter(r => r.status === 'Present').length;
+      const dailyPct = dailyRecords.length > 0 ? Math.round((dailyPresent / dailyRecords.length) * 100) : 0;
+
+      document.getElementById('statDailyPercent').textContent = `${dailyPct}%`;
+      document.getElementById('statDailyDetail').textContent = `${dailyPresent}/${dailyRecords.length} on ${selectedDate}`;
+
+      // Weekly Attendance (7-day window ending on selectedDate)
+      const endDateObj = new Date(selectedDate + 'T00:00:00');
+      const startDateObj = new Date(endDateObj);
+      startDateObj.setDate(endDateObj.getDate() - 6);
+
+      const weeklyRecords = attendanceRecords.filter(r => {
+        const d = new Date(r.date + 'T00:00:00');
+        return d >= startDateObj && d <= endDateObj;
+      });
+      const weeklyPresent = weeklyRecords.filter(r => r.status === 'Present').length;
+      const weeklyPct = weeklyRecords.length > 0 ? Math.round((weeklyPresent / weeklyRecords.length) * 100) : 0;
+
+      document.getElementById('statWeeklyPercent').textContent = `${weeklyPct}%`;
+      document.getElementById('statWeeklyDetail').textContent = `${weeklyPresent}/${weeklyRecords.length} in 7-Day Window`;
+    }
+
+    function updateStudentDatalist() {
+      const datalist = document.getElementById('studentSuggestions');
+      const names = [...new Set([
+        ...studentProfiles.map(s => s.name.trim()),
+        ...attendanceRecords.map(r => r.studentName.trim())
+      ])].sort();
+      datalist.innerHTML = names.map(name => `<option value="${escapeHTML(name)}"></option>`).join('');
+    }
+
+    function renderCharts() {
+      const presentCount = attendanceRecords.filter(r => r.status === 'Present').length;
+      const absentCount = attendanceRecords.length - presentCount;
+
+      // 1. Pie / Doughnut Chart (Styled for Dark Glassmorphism)
+      const pieCtx = document.getElementById('attendancePieChart').getContext('2d');
+      if (pieChartInstance) pieChartInstance.destroy();
+
+      pieChartInstance = new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Present', 'Absent'],
+          datasets: [{
+            data: [presentCount, absentCount],
+            backgroundColor: ['#10b981', '#f43f5e'],
+            borderColor: 'rgba(15, 23, 42, 0.9)',
+            borderWidth: 3,
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#e2e8f0',
+                usePointStyle: true,
+                padding: 16,
+                font: { family: 'Inter', weight: '600' }
+              }
+            }
+          }
+        }
+      });
+
+      // 2. Bar Chart (Class % or Daily %)
+      const barCtx = document.getElementById('attendanceBarChart').getContext('2d');
+      if (barChartInstance) barChartInstance.destroy();
+
+      let labels = [];
+      let values = [];
+      let barColors = [];
+
+      if (barChartMode === 'class') {
+        document.getElementById('barChartTitle').textContent = 'Attendance % by Class';
+        document.getElementById('barChartSubtitle').textContent = 'Comparing attendance rate across classes.';
+
+        const classes = ['Grade 5A', 'Grade 5B', 'Grade 6A', 'Grade 6B'];
+        attendanceRecords.forEach(r => {
+          if (!classes.includes(r.studentClass)) classes.push(r.studentClass);
+        });
+
+        labels = classes;
+        values = classes.map(cls => {
+          const recs = attendanceRecords.filter(r => r.studentClass === cls);
+          if (recs.length === 0) return 0;
+          const pres = recs.filter(r => r.status === 'Present').length;
+          return Math.round((pres / recs.length) * 100);
+        });
+        barColors = ['#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#a855f7'];
+      } else {
+        document.getElementById('barChartTitle').textContent = 'Daily Attendance %';
+        document.getElementById('barChartSubtitle').textContent = 'Attendance percentage per recorded school day.';
+
+        const uniqueDates = [...new Set(attendanceRecords.map(r => r.date))].sort().slice(-7);
+        labels = uniqueDates.map(d => d.slice(5)); // MM-DD
+        values = uniqueDates.map(d => {
+          const recs = attendanceRecords.filter(r => r.date === d);
+          const pres = recs.filter(r => r.status === 'Present').length;
+          return recs.length ? Math.round((pres / recs.length) * 100) : 0;
+        });
+        barColors = '#38bdf8';
+      }
+
+      barChartInstance = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Attendance %',
+            data: values,
+            backgroundColor: barColors,
+            borderRadius: 10,
+            maxBarThickness: 44
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: {
+                color: '#94a3b8',
+                callback: v => v + '%'
+              },
+              grid: { color: 'rgba(148, 163, 184, 0.14)' }
+            },
+            x: {
+              ticks: { color: '#cbd5e1', font: { weight: '600' } },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `Attendance: ${ctx.parsed.y}%`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTop5Students() {
+      const container = document.getElementById('topStudentsList');
+      if (attendanceRecords.length === 0) {
+        container.innerHTML = `<div class="text-center text-secondary py-4 small">No records yet. Unlock Admin to add students!</div>`;
+        return;
+      }
+
+      const studentMap = new Map();
+      attendanceRecords.forEach(rec => {
+        const key = rec.studentName.trim().toLowerCase();
+        if (!studentMap.has(key)) {
+          studentMap.set(key, {
+            name: rec.studentName.trim(),
+            studentClass: rec.studentClass,
+            present: 0,
+            total: 0
+          });
+        }
+        const entry = studentMap.get(key);
+        entry.total += 1;
+        if (rec.status === 'Present') entry.present += 1;
+        entry.studentClass = rec.studentClass;
+      });
+
+      const ranked = Array.from(studentMap.values())
+        .map(s => ({
+          ...s,
+          pct: Math.round((s.present / s.total) * 100)
+        }))
+        .sort((a, b) => b.pct - a.pct || b.present - a.present || a.name.localeCompare(b.name))
+        .slice(0, 5);
+
+      container.innerHTML = ranked.map((student, idx) => {
+        const rank = idx + 1;
+        const badgeClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-other';
+        const barColor = student.pct >= 90 ? 'bg-success' : student.pct >= 75 ? 'bg-info' : 'bg-warning';
+        const avatarUrl = getStudentAvatarUrl(student.name);
+        const safeNameArg = escapeHTML(student.name).replace(/'/g, "\\'");
+
+        return `
+          <div class="leaderboard-item p-3">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+              <div class="d-flex align-items-center gap-2 text-truncate">
+                <span class="rank-badge ${badgeClass}">${rank}</span>
+                <img src="${avatarUrl}" alt="${escapeHTML(student.name)}" class="student-avatar student-avatar-sm student-clickable-name" onclick="openStudentDetailModal('${safeNameArg}')" title="View ${escapeHTML(student.name)}'s profile" />
+                <div class="text-truncate">
+                  <div class="fw-bold text-white text-truncate student-clickable-name" onclick="openStudentDetailModal('${safeNameArg}')" title="Click to view full profile & large photo">${escapeHTML(student.name)}</div>
+                  <div class="small text-secondary">${escapeHTML(student.studentClass)} &bull; ${student.present}/${student.total} days</div>
+                </div>
+              </div>
+              <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 rounded-pill fs-6 px-3">
+                ${student.pct}%
+              </span>
+            </div>
+            <div class="progress bg-dark bg-opacity-50" style="height: 6px; border-radius: 999px;">
+              <div class="progress-bar ${barColor}" role="progressbar" style="width: ${student.pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRecordsTable() {
+      const tbody = document.getElementById('recordsTableBody');
+      const searchQuery = document.getElementById('searchStudentInput').value.trim().toLowerCase();
+      const classFilter = document.getElementById('filterClassSelect').value;
+      const statusFilter = document.getElementById('filterStatusSelect').value;
+
+      const filtered = [...attendanceRecords]
+        .filter(rec => {
+          const matchesName = rec.studentName.toLowerCase().includes(searchQuery);
+          const matchesClass = classFilter === 'ALL' || rec.studentClass === classFilter;
+          const matchesStatus = statusFilter === 'ALL' || rec.status === statusFilter;
+          return matchesName && matchesClass && matchesStatus;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+      document.getElementById('tableCountLabel').textContent = `Showing ${filtered.length} of ${attendanceRecords.length} records`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center text-secondary py-4">
+              No matching attendance records found.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(rec => {
+        const isPresent = rec.status === 'Present';
+        const avatarUrl = getStudentAvatarUrl(rec.studentName);
+        const safeNameArg = escapeHTML(rec.studentName).replace(/'/g, "\\'");
+        const statusBadge = isPresent
+          ? `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 rounded-pill px-3"><i class="bi bi-check-circle-fill me-1"></i>Present</span>`
+          : `<span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 rounded-pill px-3"><i class="bi bi-x-circle-fill me-1"></i>Absent</span>`;
+
+        const actionControls = isAdminUnlocked
+          ? `
+            <div class="d-inline-flex gap-1">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-info rounded-pill px-2 py-0"
+                title="Toggle Present / Absent"
+                onclick="toggleRecordStatus(${rec.id})"
+              >
+                <i class="bi bi-arrow-repeat"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0"
+                title="Delete record"
+                onclick="deleteRecord(${rec.id})"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          `
+          : `<span class="badge bg-dark bg-opacity-75 text-secondary border border-secondary border-opacity-25"><i class="bi bi-lock-fill"></i> Locked</span>`;
+
+        return `
+          <tr>
+            <td class="text-nowrap small text-secondary fw-medium">${escapeHTML(rec.date)}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <img src="${avatarUrl}" alt="${escapeHTML(rec.studentName)}" class="student-avatar student-avatar-sm student-clickable-name" onclick="openStudentDetailModal('${safeNameArg}')" title="View ${escapeHTML(rec.studentName)}'s profile" />
+                <span class="fw-semibold text-white student-clickable-name" onclick="openStudentDetailModal('${safeNameArg}')" title="Click to view full profile & large photo">${escapeHTML(rec.studentName)}</span>
+              </div>
+            </td>
+            <td><span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25">${escapeHTML(rec.studentClass)}</span></td>
+            <td>${statusBadge}</td>
+            <td class="text-end">${actionControls}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Render Student Roster Directory Cards
+    function renderStudentRoster() {
+      const grid = document.getElementById('studentRosterGrid');
+      if (!grid) return;
+
+      const query = (document.getElementById('rosterSearchInput')?.value || '').trim().toLowerCase();
+      const filteredStudents = [...studentProfiles]
+        .filter(s => s.name.toLowerCase().includes(query) || s.className.toLowerCase().includes(query))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      if (filteredStudents.length === 0) {
+        grid.innerHTML = `<div class="col-12 text-center text-secondary py-4">No students match your search.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filteredStudents.map(student => {
+        const recs = attendanceRecords.filter(r => r.studentName.trim().toLowerCase() === student.name.trim().toLowerCase());
+        const present = recs.filter(r => r.status === 'Present').length;
+        const pct = recs.length > 0 ? Math.round((present / recs.length) * 100) : 100;
+        const avatarUrl = student.photoDataUrl || generateInitialsAvatarSVG(student.name);
+        const safeNameArg = escapeHTML(student.name).replace(/'/g, "\\'");
+
+        const adminButtons = isAdminUnlocked
+          ? `
+            <div class="d-flex gap-2 mt-3 pt-2 border-top border-secondary border-opacity-25">
+              <button type="button" class="btn btn-sm btn-outline-info rounded-pill flex-grow-1" onclick="openStudentModal(${student.id})">
+                <i class="bi bi-pencil-square me-1"></i> Edit / Photo
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Delete Student" onclick="deleteStudentProfile(${student.id})">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          `
+          : '';
+
+        return `
+          <div class="col-12 col-md-6">
+            <div class="dashboard-card p-3 h-100">
+              <div class="d-flex align-items-center gap-3">
+                <img src="${avatarUrl}" alt="${escapeHTML(student.name)}" class="student-avatar student-clickable-name" style="width:54px;height:54px;" onclick="openStudentDetailModal('${safeNameArg}')" />
+                <div class="flex-grow-1 text-truncate">
+                  <div class="fw-bold text-white text-truncate student-clickable-name" onclick="openStudentDetailModal('${safeNameArg}')" title="Click to view full profile & large photo">${escapeHTML(student.name)}</div>
+                  <div class="small text-info">${escapeHTML(student.className)}</div>
+                  <div class="small text-secondary">${recs.length > 0 ? `${present}/${recs.length} present (${pct}%)` : 'Newly enrolled'}</div>
+                </div>
+              </div>
+              ${adminButtons}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Open Detailed Student Info + Large Picture Modal when clicking a student's name
+    window.openStudentDetailModal = function(studentName) {
+      const cleanName = String(studentName || '').trim();
+      if (!cleanName) return;
+
+      const profile = getStudentProfileByName(cleanName);
+      const recs = attendanceRecords
+        .filter(r => r.studentName.trim().toLowerCase() === cleanName.toLowerCase())
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+      const className = profile?.className || recs[0]?.studentClass || 'Grade 5A';
+      const totalDays = recs.length;
+      const presentDays = recs.filter(r => r.status === 'Present').length;
+      const absentDays = totalDays - presentDays;
+      const attendancePct = totalDays > 0 ? Math.round((presentDays / totalDays) * 100) : 100;
+      const lastSeenDate = recs[0]?.date || 'No entries yet';
+      const avatarUrl = profile?.photoDataUrl || generateInitialsAvatarSVG(cleanName);
+      const hasCustomPhoto = Boolean(profile?.photoDataUrl);
+
+      const editBtnHtml = (isAdminUnlocked && profile)
+        ? `<button type="button" class="btn btn-sm btn-gradient-primary rounded-pill px-3 fw-semibold" onclick="studentDetailModalInstance.hide(); openStudentModal(${profile.id});">
+             <i class="bi bi-pencil-square me-1"></i> Edit Name / Photo
+           </button>`
+        : '';
+
+      const historyRowsHtml = recs.length > 0
+        ? recs.map(r => {
+            const isPresent = r.status === 'Present';
+            const badge = isPresent
+              ? `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 rounded-pill px-3"><i class="bi bi-check-circle-fill me-1"></i>Present</span>`
+              : `<span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 rounded-pill px-3"><i class="bi bi-x-circle-fill me-1"></i>Absent</span>`;
+            return `
+              <tr>
+                <td class="small text-secondary fw-medium">${escapeHTML(r.date)}</td>
+                <td><span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25">${escapeHTML(r.studentClass)}</span></td>
+                <td class="text-end">${badge}</td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="3" class="text-center text-secondary py-3 small">No attendance records logged for this student yet.</td></tr>`;
+
+      document.getElementById('studentDetailModalBody').innerHTML = `
+        <div class="row g-4 align-items-center mb-4">
+          <div class="col-12 col-sm-5 text-center">
+            <img src="${avatarUrl}" alt="${escapeHTML(cleanName)}" class="student-avatar student-avatar-xl mx-auto d-block" />
+            <div class="mt-2">
+              <span class="badge ${hasCustomPhoto ? 'bg-info bg-opacity-25 text-info border border-info border-opacity-25' : 'bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25'} rounded-pill px-3">
+                <i class="bi ${hasCustomPhoto ? 'bi-camera-fill' : 'bi-person-badge'} me-1"></i>${hasCustomPhoto ? 'Uploaded Photo' : 'Initials Avatar'}
+              </span>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-7">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <h4 class="fw-bold text-white mb-0">${escapeHTML(cleanName)}</h4>
+              <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 rounded-pill px-3 py-2">
+                <i class="bi bi-easel me-1"></i>${escapeHTML(className)}
+              </span>
+            </div>
+
+            <p class="text-secondary small mb-3">
+              Student ID: <strong class="text-light">#${profile?.id || 'N/A'}</strong> &bull;
+              Last Recorded: <strong class="text-light">${escapeHTML(lastSeenDate)}</strong>
+            </p>
+
+            <div class="row g-2 mb-3">
+              <div class="col-4">
+                <div class="p-2 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 text-center">
+                  <div class="h5 fw-bold text-success mb-0">${attendancePct}%</div>
+                  <div class="small text-secondary">Attendance</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-2 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 text-center">
+                  <div class="h5 fw-bold text-info mb-0">${presentDays}</div>
+                  <div class="small text-secondary">Present</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-2 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 text-center">
+                  <div class="h5 fw-bold text-danger mb-0">${absentDays}</div>
+                  <div class="small text-secondary">Absent</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="progress bg-dark bg-opacity-50 mb-3" style="height: 8px; border-radius: 999px;">
+              <div class="progress-bar ${attendancePct >= 90 ? 'bg-success' : attendancePct >= 75 ? 'bg-info' : 'bg-warning'}" role="progressbar" style="width: ${attendancePct}%"></div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              ${editBtnHtml}
+              <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="studentDetailModalInstance.hide();">
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-white mb-2">
+          <i class="bi bi-clock-history text-info me-1"></i>Attendance History (${totalDays} ${totalDays === 1 ? 'entry' : 'entries'})
+        </h6>
+        <div class="table-responsive" style="max-height: 230px;">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="sticky-top">
+              <tr>
+                <th>Date</th>
+                <th>Class</th>
+                <th class="text-end">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${historyRowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      studentDetailModalInstance.show();
+    };
+
+    // Open Add / Edit Student Modal
+    window.openStudentModal = function(studentId = null) {
+      if (!isAdminUnlocked) {
+        openUnlockModal();
+        return;
+      }
+
+      const idInput = document.getElementById('editStudentId');
+      const nameInput = document.getElementById('modalStudentName');
+      const classInput = document.getElementById('modalStudentClass');
+      const previewImg = document.getElementById('modalStudentAvatarPreview');
+      const titleEl = document.getElementById('studentProfileModalLabel');
+      const initSection = document.getElementById('initialAttendanceSection');
+      const selectedDate = document.getElementById('attendanceDate').value || getRelativeDateISO(0);
+
+      document.getElementById('modalStudentPhotoInput').value = '';
+      document.getElementById('modalInitialDateLabel').textContent = selectedDate;
+
+      if (studentId) {
+        const student = studentProfiles.find(s => s.id === studentId);
+        if (!student) return;
+        idInput.value = student.id;
+        nameInput.value = student.name;
+        classInput.value = student.className;
+        pendingModalPhotoDataUrl = student.photoDataUrl || '';
+        previewImg.src = pendingModalPhotoDataUrl || generateInitialsAvatarSVG(student.name);
+        titleEl.innerHTML = `<i class="bi bi-pencil-square text-info me-2"></i>Edit Student Profile`;
+        initSection.classList.add('d-none');
+      } else {
+        idInput.value = '';
+        nameInput.value = '';
+        classInput.value = document.getElementById('studentClass').value || 'Grade 5A';
+        pendingModalPhotoDataUrl = '';
+        previewImg.src = generateInitialsAvatarSVG('New');
+        titleEl.innerHTML = `<i class="bi bi-person-plus-fill text-info me-2"></i>Add New Student`;
+        initSection.classList.remove('d-none');
+        document.getElementById('chkLogInitialAttendance').checked = true;
+      }
+
+      studentProfileModalInstance.show();
+      setTimeout(() => nameInput.focus(), 250);
+    };
+
+    window.deleteStudentProfile = function(studentId) {
+      if (!isAdminUnlocked) {
+        openUnlockModal();
+        return;
+      }
+      const target = studentProfiles.find(s => s.id === studentId);
+      if (!target) return;
+      studentProfiles = studentProfiles.filter(s => s.id !== studentId);
+      saveStudentsToLocalStorage();
+      refreshDashboard();
+      showToast(`Removed ${target.name} from student roster.`, 'danger');
+    };
+
+    // Delete single record (Admin Only)
+    window.deleteRecord = function(id) {
+      if (!isAdminUnlocked) {
+        openUnlockModal();
+        return;
+      }
+      attendanceRecords = attendanceRecords.filter(r => r.id !== id);
+      saveToLocalStorage();
+      refreshDashboard();
+      showToast('Attendance record deleted.', 'danger');
+    };
+
+    // Toggle Present/Absent status directly in table (Admin Only)
+    window.toggleRecordStatus = function(id) {
+      if (!isAdminUnlocked) {
+        openUnlockModal();
+        return;
+      }
+      const record = attendanceRecords.find(r => r.id === id);
+      if (!record) return;
+      record.status = record.status === 'Present' ? 'Absent' : 'Present';
+      saveToLocalStorage();
+      refreshDashboard();
+      showToast(`Changed ${record.studentName} to ${record.status}.`, 'primary');
+    };
+
+    // Bulk mark all known students in the selected class for the selected date
+    function bulkMarkClass(targetStatus) {
+      if (!isAdminUnlocked) {
+        openUnlockModal();
+        return;
+      }
+      const selectedClass = document.getElementById('studentClass').value;
+      const selectedDate = document.getElementById('attendanceDate').value || getRelativeDateISO(0);
+
+      const classStudents = [
+        ...new Set([
+          ...studentProfiles.filter(s => s.className === selectedClass).map(s => s.name.trim()),
+          ...attendanceRecords.filter(r => r.studentClass === selectedClass).map(r => r.studentName.trim())
+        ])
+      ];
+
+      if (classStudents.length === 0) {
+        showToast(`No students found in ${selectedClass} yet. Add at least one student first!`, 'danger');
+        return;
+      }
+
+      classStudents.forEach((studentName, idx) => {
+        const existingIndex = attendanceRecords.findIndex(
+          r => r.studentName.trim().toLowerCase() === studentName.toLowerCase() &&
+               r.studentClass === selectedClass &&
+               r.date === selectedDate
+        );
+
+        if (existingIndex !== -1) {
+          attendanceRecords[existingIndex].status = targetStatus;
+        } else {
+          attendanceRecords.push({
+            id: Date.now() + idx,
+            studentName,
+            studentClass: selectedClass,
+            date: selectedDate,
+            status: targetStatus
+          });
+        }
+      });
+
+      saveToLocalStorage();
+      refreshDashboard();
+      showToast(`Marked all ${classStudents.length} students in ${selectedClass} as ${targetStatus} for ${selectedDate}!`, 'success');
+    }
+
+    // Handle Form Submit (Admin Only)
+    document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) {
+        openUnlockModal();
+        return;
+      }
+
+      const nameInput = document.getElementById('studentName');
+      const classInput = document.getElementById('studentClass');
+      const dateInput = document.getElementById('attendanceDate');
+      const statusInput = document.querySelector('input[name="attendanceStatus"]:checked');
+
+      const studentName = nameInput.value.trim();
+      const studentClass = classInput.value;
+      const date = dateInput.value;
+      const status = statusInput ? statusInput.value : 'Present';
+
+      if (!studentName) {
+        nameInput.classList.add('is-invalid');
+        return;
+      }
+      nameInput.classList.remove('is-invalid');
+
+      if (!date) {
+        showToast('Please select a valid date.', 'danger');
+        return;
+      }
+
+      // Create or update student profile (including any newly uploaded quick photo)
+      upsertStudentProfile(
+        studentName,
+        studentClass,
+        pendingQuickPhotoDataUrl ? pendingQuickPhotoDataUrl : null
+      );
+
+      // Check if record already exists for same student + class + date -> update it cleanly
+      const existingIndex = attendanceRecords.findIndex(
+        r => r.studentName.trim().toLowerCase() === studentName.toLowerCase() &&
+             r.studentClass === studentClass &&
+             r.date === date
+      );
+
+      if (existingIndex !== -1) {
+        attendanceRecords[existingIndex].status = status;
+        showToast(`Updated ${studentName} (${studentClass}) on ${date} to ${status}.`, 'primary');
+      } else {
+        attendanceRecords.push({
+          id: Date.now(),
+          studentName,
+          studentClass,
+          date,
+          status
+        });
+        showToast(`Added ${studentName} — ${status} (${date})!`, 'success');
+      }
+
+      saveToLocalStorage();
+      nameInput.value = '';
+      pendingQuickPhotoDataUrl = '';
+      document.getElementById('quickPhotoInput').value = '';
+      refreshDashboard();
+    });
+
+    // Live Avatar Preview & Quick Photo Upload in Teacher Entry Form
+    document.getElementById('studentName').addEventListener('input', updateQuickFormAvatarPreview);
+
+    document.getElementById('quickPhotoInput').addEventListener('change', async function(e) {
+      if (!isAdminUnlocked) {
+        openUnlockModal();
+        this.value = '';
+        return;
+      }
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file);
+        pendingQuickPhotoDataUrl = compressed;
+        updateQuickFormAvatarPreview();
+
+        // If the typed student already exists in roster, save photo right away too
+        const currentName = document.getElementById('studentName').value.trim();
+        if (currentName && getStudentProfileByName(currentName)) {
+          upsertStudentProfile(currentName, document.getElementById('studentClass').value, compressed);
+          refreshDashboard();
+          showToast(`Updated profile picture for ${currentName}!`, 'success');
+        } else {
+          showToast('Photo ready! Enter student name and click Submit Attendance.', 'primary');
+        }
+      } catch (err) {
+        showToast(err.message || 'Could not process image.', 'danger');
+      }
+    });
+
+    // Modal Student Name Live Initials Preview
+    document.getElementById('modalStudentName').addEventListener('input', function() {
+      if (!pendingModalPhotoDataUrl) {
+        document.getElementById('modalStudentAvatarPreview').src = generateInitialsAvatarSVG(this.value || 'New');
+      }
+    });
+
+    // Modal Student Photo Upload
+    document.getElementById('modalStudentPhotoInput').addEventListener('change', async function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file);
+        pendingModalPhotoDataUrl = compressed;
+        document.getElementById('modalStudentAvatarPreview').src = compressed;
+      } catch (err) {
+        showToast(err.message || 'Invalid image file.', 'danger');
+      }
+    });
+
+    // Modal Remove Photo Button
+    document.getElementById('btnRemoveModalPhoto').addEventListener('click', () => {
+      pendingModalPhotoDataUrl = '';
+      document.getElementById('modalStudentPhotoInput').value = '';
+      const nm = document.getElementById('modalStudentName').value.trim();
+      document.getElementById('modalStudentAvatarPreview').src = generateInitialsAvatarSVG(nm || 'New');
+    });
+
+    // Save New / Edited Student Profile Modal Submit
+    document.getElementById('studentProfileForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) {
+        openUnlockModal();
+        return;
+      }
+
+      const editId = document.getElementById('editStudentId').value;
+      const name = document.getElementById('modalStudentName').value.trim();
+      const className = document.getElementById('modalStudentClass').value.trim() || 'Grade 5A';
+
+      if (!name) return;
+
+      if (editId) {
+        const existing = studentProfiles.find(s => String(s.id) === String(editId));
+        if (existing) {
+          const oldName = existing.name;
+          existing.name = name;
+          existing.className = className;
+          existing.photoDataUrl = pendingModalPhotoDataUrl;
+
+          // Update historical attendance records if name or class changed
+          attendanceRecords.forEach(rec => {
+            if (rec.studentName.trim().toLowerCase() === oldName.trim().toLowerCase()) {
+              rec.studentName = name;
+              rec.studentClass = className;
+            }
+          });
+          saveToLocalStorage();
+          saveStudentsToLocalStorage();
+          showToast(`Updated profile for ${name}!`, 'success');
+        }
+      } else {
+        upsertStudentProfile(name, className, pendingModalPhotoDataUrl);
+
+        // Optionally log initial attendance record
+        if (document.getElementById('chkLogInitialAttendance').checked) {
+          const date = document.getElementById('attendanceDate').value || getRelativeDateISO(0);
+          const status = document.querySelector('input[name="modalInitialStatus"]:checked')?.value || 'Present';
+
+          const existingRecIdx = attendanceRecords.findIndex(
+            r => r.studentName.trim().toLowerCase() === name.toLowerCase() &&
+                 r.studentClass === className &&
+                 r.date === date
+          );
+          if (existingRecIdx !== -1) {
+            attendanceRecords[existingRecIdx].status = status;
+          } else {
+            attendanceRecords.push({
+              id: Date.now(),
+              studentName: name,
+              studentClass: className,
+              date,
+              status
+            });
+          }
+          saveToLocalStorage();
+        }
+        showToast(`Added ${name} (${className}) to Student Roster!`, 'success');
+      }
+
+      studentProfileModalInstance.hide();
+      refreshDashboard();
+    });
+
+    // Update Daily/Weekly KPI cards whenever teacher changes the date picker
+    document.getElementById('attendanceDate').addEventListener('change', updateSummaryCards);
+
+    // Table & Roster Filters
+    document.getElementById('searchStudentInput').addEventListener('input', renderRecordsTable);
+    document.getElementById('filterClassSelect').addEventListener('change', renderRecordsTable);
+    document.getElementById('filterStatusSelect').addEventListener('change', renderRecordsTable);
+    document.getElementById('rosterSearchInput').addEventListener('input', renderStudentRoster);
+
+    // Bar Chart Mode Toggle (By Class vs By Date)
+    document.getElementById('btnBarByClass').addEventListener('click', function() {
+      barChartMode = 'class';
+      this.classList.remove('btn-outline-info');
+      this.classList.add('btn-info', 'text-dark', 'fw-semibold', 'active');
+      const dayBtn = document.getElementById('btnBarByDay');
+      dayBtn.classList.remove('btn-info', 'text-dark', 'fw-semibold', 'active');
+      dayBtn.classList.add('btn-outline-info');
+      renderCharts();
+    });
+
+    document.getElementById('btnBarByDay').addEventListener('click', function() {
+      barChartMode = 'daily';
+      this.classList.remove('btn-outline-info');
+      this.classList.add('btn-info', 'text-dark', 'fw-semibold', 'active');
+      const classBtn = document.getElementById('btnBarByClass');
+      classBtn.classList.remove('btn-info', 'text-dark', 'fw-semibold', 'active');
+      classBtn.classList.add('btn-outline-info');
+      renderCharts();
+    });
+
+    // Export JSON File (Exports both studentProfiles with photos and attendanceRecords)
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        students: studentProfiles,
+        records: attendanceRecords
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'attendance_data.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Exported attendance_data.json (with student profiles & photos)!', 'success');
+    });
+
+    // Import JSON File (Supports both new { students, records } object and legacy array format)
+    document.getElementById('inputImportJson').addEventListener('change', function(e) {
+      if (!isAdminUnlocked) {
+        openUnlockModal();
+        this.value = '';
+        return;
+      }
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          const rawRecords = Array.isArray(parsed) ? parsed : parsed?.records;
+          const rawStudents = Array.isArray(parsed?.students) ? parsed.students : null;
+
+          if (!Array.isArray(rawRecords)) {
+            throw new Error('JSON must contain attendance records.');
+          }
+          const validRecords = rawRecords
+            .filter(item => item && item.studentName && item.studentClass && item.date && item.status)
+            .map((item, idx) => ({
+              id: item.id || Date.now() + idx,
+              studentName: String(item.studentName).trim(),
+              studentClass: String(item.studentClass).trim(),
+              date: String(item.date).trim(),
+              status: item.status === 'Absent' ? 'Absent' : 'Present'
+            }));
+
+          attendanceRecords = validRecords;
+
+          if (rawStudents) {
+            studentProfiles = rawStudents
+              .filter(s => s && s.name)
+              .map((s, idx) => ({
+                id: s.id || Date.now() + idx,
+                name: String(s.name).trim(),
+                className: String(s.className || 'Grade 5A').trim(),
+                photoDataUrl: s.photoDataUrl || ''
+              }));
+          }
+
+          validRecords.forEach(rec => {
+            if (!getStudentProfileByName(rec.studentName)) {
+              studentProfiles.push({
+                id: Date.now() + Math.floor(Math.random() * 10000),
+                name: rec.studentName,
+                className: rec.studentClass,
+                photoDataUrl: ''
+              });
+            }
+          });
+
+          saveToLocalStorage();
+          saveStudentsToLocalStorage();
+          refreshDashboard();
+          showToast(`Loaded ${validRecords.length} records & ${studentProfiles.length} student profiles!`, 'success');
+        } catch (err) {
+          showToast('Invalid JSON file format. Please check your file.', 'danger');
+        }
+      };
+      reader.readAsText(file);
+      this.value = '';
+    });
+
+    // Reset to Sample Data (Admin Only)
+    document.getElementById('btnResetSample').addEventListener('click', () => {
+      if (!isAdminUnlocked) {
+        openUnlockModal();
+        return;
+      }
+      attendanceRecords = createSampleData();
+      studentProfiles = createSampleStudents();
+      pendingQuickPhotoDataUrl = '';
+      saveToLocalStorage();
+      saveStudentsToLocalStorage();
+      document.getElementById('attendanceDate').value = getRelativeDateISO(0);
+      refreshDashboard();
+      showToast('Sample classroom data & student profiles restored!', 'primary');
+    });
+
+    // Navbar Unlock / Lock Toggle Button
+    document.getElementById('btnToggleAdminAuth').addEventListener('click', () => {
+      if (isAdminUnlocked) {
+        lockAdminMode();
+      } else {
+        openUnlockModal();
+      }
+    });
+
+    // Unlock Modal Form Submit
+    document.getElementById('unlockPinForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const entered = document.getElementById('adminPinInput').value.trim();
+      if (entered === getStoredPin()) {
+        unlockAdminSuccess();
+      } else {
+        document.getElementById('pinErrorFeedback').classList.remove('d-none');
+        document.getElementById('adminPinInput').select();
+      }
+    });
+
+    // 1-Click Demo Unlock Button
+    document.getElementById('btnDemoUnlock').addEventListener('click', () => {
+      unlockAdminSuccess();
+    });
+
+    // Change PIN Form Submit
+    document.getElementById('changePinForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const newPin = document.getElementById('newPinInput').value.trim();
+      const confirmPin = document.getElementById('confirmNewPinInput').value.trim();
+      const errEl = document.getElementById('changePinError');
+
+      if (!/^\d{4,8}$/.test(newPin)) {
+        errEl.textContent = 'PIN must be 4 to 8 numbers only.';
+        errEl.classList.remove('d-none');
+        return;
+      }
+      if (newPin !== confirmPin) {
+        errEl.textContent = 'PINs do not match.';
+        errEl.classList.remove('d-none');
+        return;
+      }
+
+      errEl.classList.add('d-none');
+      localStorage.setItem(PIN_STORAGE_KEY, newPin);
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('confirmNewPinInput').value = '';
+      changePinModalInstance.hide();
+      showToast('Admin PIN updated successfully!', 'success');
+    });
+
+    // Bulk Quick-Mark Buttons
+    document.getElementById('btnBulkPresent').addEventListener('click', () => bulkMarkClass('Present'));
+    document.getElementById('btnBulkAbsent').addEventListener('click', () => bulkMarkClass('Absent'));
+
+    // Initialize App on Page Load
+    window.addEventListener('DOMContentLoaded', () => {
+      initFloatingParticles();
+
+      unlockModalInstance = new bootstrap.Modal(document.getElementById('adminUnlockModal'));
+      changePinModalInstance = new bootstrap.Modal(document.getElementById('changePinModal'));
+      studentProfileModalInstance = new bootstrap.Modal(document.getElementById('studentProfileModal'));
+      studentRosterModalInstance = new bootstrap.Modal(document.getElementById('studentRosterModal'));
+      studentDetailModalInstance = new bootstrap.Modal(document.getElementById('studentDetailModal'));
+
+      isAdminUnlocked = sessionStorage.getItem(SESSION_UNLOCK_KEY) === 'true';
+
+      document.getElementById('attendanceDate').value = getRelativeDateISO(0);
+      loadInitialData();
+      refreshDashboard();
+      applyAdminAuthUI();
+    });
+  </script>
+</body>
+</html>
